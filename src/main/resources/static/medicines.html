@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicines - MedReminder</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">💊 MedReminder</div>
+    <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="users.html">Users</a>
+        <a href="medicines.html">Medicines</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Medicine Management</h1>
+
+    <div class="card">
+        <h2>Add Medicine</h2>
+        <form id="medicineForm">
+            <input type="text" id="name" placeholder="Medicine Name" required>
+            <input type="number" id="dailyDose" placeholder="Daily Dose" required>
+            <input type="number" id="stock" placeholder="Stock" required>
+            <input type="text" id="reminderTime" placeholder="Reminder Time (Morning/Night)" required>
+            <button type="submit">Add Medicine</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>All Medicines</h2>
+        <table id="medicineTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Dose</th>
+                    <th>Stock</th>
+                    <th>Reminder</th>
+                    <th>Refill</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+const apiUrl = "http://localhost:8080/api/medicines";
+
+document.getElementById("medicineForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const medicine = {
+        name: document.getElementById("name").value,
+        dailyDose: document.getElementById("dailyDose").value,
+        stock: document.getElementById("stock").value,
+        reminderTime: document.getElementById("reminderTime").value
+    };
+
+    fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(medicine)
+    })
+    .then(res => res.json())
+    .then(() => {
+        loadMedicines();
+        document.getElementById("medicineForm").reset();
+    });
+});
+
+function loadMedicines() {
+    fetch(apiUrl)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.querySelector("#medicineTable tbody");
+            tbody.innerHTML = "";
+
+            data.forEach(med => {
+                const row = document.createElement("tr");
+
+                const stockStatus = med.stock <= 0 
+                    ? "<span class='badge danger'>Out</span>"
+                    : med.stock <= 5
+                    ? "<span class='badge warning'>Low</span>"
+                    : "<span class='badge success'>In Stock</span>";
+
+                row.innerHTML = `
+                    <td>${med.name}</td>
+                    <td>${med.dailyDose}</td>
+                    <td>${med.stock} ${stockStatus}</td>
+                    <td>${med.reminderTime}</td>
+                    <td>
+                        <input type="number" id="refill-${med.id}" style="width:60px">
+                        <button onclick="refill(${med.id})">+</button>
+                    </td>
+                    <td>
+                        <button class="danger-btn" onclick="deleteMedicine(${med.id})">Delete</button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        });
+}
+
+function deleteMedicine(id) {
+    fetch(`${apiUrl}/${id}`, { method: "DELETE" })
+        .then(() => loadMedicines());
+}
+
+function refill(id) {
+    const quantity = document.getElementById(`refill-${id}`).value;
+
+    fetch(`${apiUrl}/refill/${id}?quantity=${quantity}`, {
+        method: "PUT"
+    }).then(() => loadMedicines());
+}
+
+loadMedicines();
+</script>
+
+</body>
+</html>

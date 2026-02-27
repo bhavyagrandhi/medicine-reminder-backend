@@ -1,0 +1,17 @@
+package com.medicine.reminder.repository;
+
+import com.medicine.reminder.model.ReminderLog;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface ReminderLogRepository extends JpaRepository<ReminderLog, Long> {
+
+    List<ReminderLog> findByUserEmail(String userEmail);
+
+    long countByStatus(String status);
+
+    long countByTriggeredAtBetween(LocalDateTime start,
+                                    LocalDateTime end);
+}

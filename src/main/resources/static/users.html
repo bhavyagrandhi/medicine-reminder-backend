@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MedReminder | Users</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <i class="fas fa-pills"></i>
+        <span>MedReminder</span>
+    </div>
+    <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="users.html" class="active">Users</a>
+        <a href="medicines.html">Medicines</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h2 class="page-title">User Management</h2>
+
+    <div class="form-card">
+        <h3><i class="fas fa-user-plus"></i> Add New User</h3>
+
+        <div class="input-group">
+            <label>Name</label>
+            <input type="text" id="name">
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email">
+        </div>
+
+        <div class="input-group">
+            <label>Age</label>
+            <input type="number" id="age">
+        </div>
+
+        <button onclick="addUser()" class="btn-primary">
+            <i class="fas fa-plus"></i> Add User
+        </button>
+    </div>
+
+    <h3 class="list-title">All Users</h3>
+    <div id="userList" class="users-grid"></div>
+
+</div>
+
+<script>
+function loadUsers() {
+    fetch("/api/users")
+        .then(response => response.json())
+        .then(data => {
+            let html = "";
+            data.forEach(user => {
+                html += `
+                    <div class="user-card">
+                        <h4>${user.name}</h4>
+                        <p><strong>Email:</strong> ${user.email}</p>
+                        <p><strong>Age:</strong> ${user.age}</p>
+                        <button onclick="deleteUser(${user.id})" class="delete-btn">
+                            Delete
+                        </button>
+                    </div>
+                `;
+            });
+            document.getElementById("userList").innerHTML = html;
+        });
+}
+
+function addUser() {
+    const user = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        age: document.getElementById("age").value
+    };
+
+    fetch("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user)
+    }).then(() => {
+        loadUsers();
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("age").value = "";
+    });
+}
+
+function deleteUser(id) {
+    fetch("/api/users/" + id, {
+        method: "DELETE"
+    }).then(() => {
+        loadUsers();
+    });
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>
